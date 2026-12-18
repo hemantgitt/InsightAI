@@ -19,8 +19,9 @@ export default function NewTaskDialog() {
   const addTask = useTaskStore((state) => state.addTask);
   const [open, setOpen] = useState(false);
   const [titleError, setTitleError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const form = e.currentTarget;
@@ -34,9 +35,14 @@ export default function NewTaskDialog() {
       return;
     }
     setTitleError(null);
-    addTask(title, description);
-    form.reset();
-    setOpen(false);
+    setSaveError(null);
+    try {
+      await addTask(title.trim(), description.trim());
+      form.reset();
+      setOpen(false);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not add the task.');
+    }
   };
 
   return (
@@ -44,7 +50,10 @@ export default function NewTaskDialog() {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setTitleError(null);
+        if (!next) {
+          setTitleError(null);
+          setSaveError(null);
+        }
       }}
     >
       <DialogTrigger render={<Button variant='secondary' size='sm' />}>
@@ -82,6 +91,11 @@ export default function NewTaskDialog() {
               className='col-span-4'
             />
           </div>
+          {saveError && (
+            <p role='alert' className='text-destructive text-sm'>
+              {saveError}
+            </p>
+          )}
         </form>
         <DialogFooter>
           <Button type='submit' size='sm' form='task-form'>

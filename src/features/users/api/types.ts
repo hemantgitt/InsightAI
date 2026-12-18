@@ -1,4 +1,17 @@
-export type { User } from '@/constants/mock-api-users';
+export const ROLES = ['admin', 'manager', 'developer', 'designer', 'qa'] as const;
+export const STATUSES = ['active', 'invited', 'inactive'] as const;
+
+export type Role = (typeof ROLES)[number];
+export type Status = (typeof STATUSES)[number];
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  status: Status;
+  created_at: string;
+};
 
 export type UserFilters = {
   page?: number;
@@ -9,20 +22,17 @@ export type UserFilters = {
 };
 
 export type UsersResponse = {
-  success: boolean;
-  time: string;
-  message: string;
   total_users: number;
-  offset: number;
-  limit: number;
-  users: import('@/constants/mock-api-users').User[];
+  users: User[];
 };
 
-export type UserMutationPayload = {
-  first_name: string;
-  last_name: string;
+export type UserCreatePayload = {
+  name: string;
   email: string;
-  phone: string;
-  role: string;
-  status: string;
+  role: Role;
+};
+
+export type UserUpdatePayload = {
+  role?: Role;
+  status?: Status;
 };

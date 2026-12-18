@@ -8,30 +8,38 @@ import { Icons } from '@/components/icons';
 import { CellAction } from './cell-action';
 import { ROLE_OPTIONS } from './options';
 
+function initialsOf(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+}
+
 export const columns: ColumnDef<DataTableFeatures, User>[] = [
   {
     id: 'name',
-    accessorFn: (row) => `${row.first_name} ${row.last_name}`,
+    accessorFn: (row) => row.name,
     header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
     cell: ({ row }) => (
-      <div className='flex flex-col'>
-        <span className='font-medium'>
-          {row.original.first_name} {row.original.last_name}
-        </span>
-        <span className='text-muted-foreground text-xs'>{row.original.email}</span>
+      <div className='flex items-center gap-3'>
+        <div className='bg-primary/20 text-primary flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold'>
+          {initialsOf(row.original.name)}
+        </div>
+        <div className='flex flex-col'>
+          <span className='font-medium'>{row.original.name}</span>
+          <span className='text-muted-foreground text-xs'>{row.original.email}</span>
+        </div>
       </div>
     ),
     meta: {
       label: 'Name',
-      placeholder: 'Search users...',
+      placeholder: 'Search name or email...',
       variant: 'text' as const,
       icon: Icons.text
     },
     enableColumnFilter: true
-  },
-  {
-    accessorKey: 'phone',
-    header: 'PHONE'
   },
   {
     id: 'role',
@@ -58,8 +66,12 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
     cell: ({ cell }) => {
       const status = cell.getValue<User['status']>();
       const variant =
-        status === 'Active' ? 'default' : status === 'Inactive' ? 'secondary' : 'outline';
-      return <Badge variant={variant}>{status}</Badge>;
+        status === 'active' ? 'default' : status === 'inactive' ? 'secondary' : 'outline';
+      return (
+        <Badge variant={variant} className='capitalize'>
+          {status}
+        </Badge>
+      );
     }
   },
   {

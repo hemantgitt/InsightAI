@@ -3,13 +3,20 @@
 // ============================================================
 // The browser's API for users (called from features/users/api/service.ts).
 // Each handler checks auth, then calls the server data layer in
-// features/users/api/data.ts. Connect your database or backend there,
-// not here.
+// features/users/api/data.ts.
 // ============================================================
 
-import { createUser, getUsers } from '@/features/users/api/data';
+import { createUser, getUsers, UserError } from '@/features/users/api/data';
+import { userSchema } from '@/features/users/schemas/user';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
+
+function errorResponse(error: unknown) {
+  if (error instanceof UserError) {
+    return NextResponse.json({ error: error.message }, { status: error.status });
+  }
+  return NextResponse.json({ error: 'Something went wrong.' }, { status: 500 });
+}
 
 export async function GET(request: NextRequest) {
   const { userId } = await auth();
@@ -17,28 +24,36 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = request.nextUrl;
 
-  const page = Number(searchParams.get('page') ?? 1);
-  const limit = Number(searchParams.get('limit') ?? 10);
-  const roles = searchParams.get('roles') ?? undefined;
-  const search = searchParams.get('search') ?? undefined;
-  const sort = searchParams.get('sort') ?? undefined;
-
-  const data = await getUsers({
-    page,
-    limit,
-    roles,
-    search,
-    sort
-  });
-
-  return NextResponse.json(data);
+  try {
+    const data = await getUsers({
+      page: Number(searchParams.get('page') ?? 1),
+      limit: Number(searchParams.get('limit') ?? 10),
+      roles: searchParams.get('roles') ?? undefined,
+      search: searchParams.get('search') ?? undefined,
+      sort: searchParams.get('sort') ?? undefined
+    });
+    return NextResponse.json(data);
+  } catch (error) {
+    return errorResponse(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const data = await createUser(body);
-  return NextResponse.json(data, { status: 201 });
+  const parsed = userSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? 'Invalid input.' },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const user = await createUser(parsed.data);
+    return NextResponse.json(user, { status: 201 });
+  } catch (error) {
+    return errorResponse(error);
+  }
 }

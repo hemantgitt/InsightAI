@@ -16,80 +16,59 @@ import {
 import { Icons } from '@/components/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { userMutations, userQueries } from '../api/queries';
-import type { User } from '../api/types';
 import { toast } from 'sonner';
 import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
-const STATUS_OPTIONS = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Inactive', label: 'Inactive' },
-  { value: 'Invited', label: 'Invited' }
-];
-
-interface UserFormSheetProps {
-  user?: User;
+interface AddUserSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) {
-  const isEdit = !!user;
+function AddUserSheet({ open, onOpenChange }: AddUserSheetProps) {
   const queryClient = useQueryClient();
 
   const createMutation = useMutation({
     ...userMutations.create(),
     onSuccess: () => {
-      toast.success('User created');
+      toast.success('User invited');
       onOpenChange(false);
       form.reset();
     },
-    onError: () => toast.error("Couldn't create user. Try again."),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
-  });
-
-  const updateMutation = useMutation({
-    ...userMutations.update(),
-    onSuccess: () => {
-      toast.success('User updated');
-      onOpenChange(false);
-    },
-    onError: () => toast.error("Couldn't update user. Try again."),
     onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
   });
 
   const form = useAppForm({
+    // Empty role until the user picks one; the schema rejects it on submit.
     defaultValues: {
-      first_name: user?.first_name ?? '',
-      last_name: user?.last_name ?? '',
-      email: user?.email ?? '',
-      phone: user?.phone ?? '',
-      role: user?.role ?? '',
-      status: user?.status ?? 'Active'
-    } as UserFormValues,
+      name: '',
+      email: '',
+      role: ''
+    } as unknown as UserFormValues,
     validators: {
       onSubmit: userSchema
     },
     onSubmit: async ({ value }) => {
-      if (isEdit) {
-        await updateMutation.mutateAsync({ id: user.id, values: value });
-      } else {
-        await createMutation.mutateAsync(value);
-      }
+      // The error is shown in the form below; the sheet stays open so the user can fix it.
+      await createMutation.mutateAsync(value).catch(() => undefined);
     }
   });
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
+  const handleOpenChange = (next: boolean) => {
+    if (!next) createMutation.reset();
+    onOpenChange(next);
+  };
+
+  const isPending = createMutation.isPending;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit User' : 'New User'}</SheetTitle>
+          <SheetTitle>Add User</SheetTitle>
           <SheetDescription>
-            {isEdit
-              ? 'Update the user details below.'
-              : 'Fill in the details to create a new user.'}
+            The person is added with status Invited. Their name, email and role are saved to the
+            team list.
           </SheetDescription>
         </SheetHeader>
 
@@ -103,20 +82,12 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
             }}
           >
             <FieldGroup>
-              <div className='grid grid-cols-2 gap-4'>
-                <form.AppField
-                  name='first_name'
-                  children={(field) => (
-                    <field.TextField label='First Name' required placeholder='John' />
-                  )}
-                />
-                <form.AppField
-                  name='last_name'
-                  children={(field) => (
-                    <field.TextField label='Last Name' required placeholder='Doe' />
-                  )}
-                />
-              </div>
+              <form.AppField
+                name='name'
+                children={(field) => (
+                  <field.TextField label='Name' required placeholder='John Doe' />
+                )}
+              />
 
               <form.AppField
                 name='email'
@@ -131,13 +102,6 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
               />
 
               <form.AppField
-                name='phone'
-                children={(field) => (
-                  <field.TextField label='Phone' required type='tel' placeholder='(555) 123-4567' />
-                )}
-              />
-
-              <form.AppField
                 name='role'
                 children={(field) => (
                   <field.SelectField
@@ -148,28 +112,22 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                   />
                 )}
               />
-
-              <form.AppField
-                name='status'
-                children={(field) => (
-                  <field.SelectField
-                    label='Status'
-                    required
-                    options={STATUS_OPTIONS}
-                    placeholder='Select status'
-                  />
-                )}
-              />
             </FieldGroup>
+
+            {createMutation.error && (
+              <p role='alert' className='text-destructive text-sm'>
+                {createMutation.error.message}
+              </p>
+            )}
           </form>
         </div>
 
         <SheetFooter>
-          <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
+          <Button type='button' variant='outline' onClick={() => handleOpenChange(false)}>
             Cancel
           </Button>
           <LoadingButton loading={isPending} type='submit' form='user-form-sheet'>
-            {isEdit ? 'Update User' : 'Create User'}
+            Add User
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -185,7 +143,7 @@ export function UserFormSheetTrigger() {
       <Button onClick={() => setOpen(true)}>
         <Icons.add className='mr-2 h-4 w-4' /> Add User
       </Button>
-      <UserFormSheet open={open} onOpenChange={setOpen} />
+      <AddUserSheet open={open} onOpenChange={setOpen} />
     </>
   );
 }
