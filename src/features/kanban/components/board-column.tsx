@@ -9,8 +9,8 @@ import { TaskCard } from './task-card';
 
 const COLUMN_TITLES: Record<string, string> = {
   backlog: 'Backlog',
-  inProgress: 'In Progress',
-  review: 'Review',
+  todo: 'To Do',
+  in_progress: 'In Progress',
   done: 'Done'
 };
 
@@ -36,6 +36,9 @@ export function TaskColumn({ value, tasks, ...props }: TaskColumnProps) {
         {tasks.map((task) => (
           <TaskCard key={task.id} task={task} asHandle />
         ))}
+        {tasks.length === 0 && (
+          <p className='text-muted-foreground py-6 text-center text-xs'>No tasks</p>
+        )}
       </div>
     </KanbanColumn>
   );

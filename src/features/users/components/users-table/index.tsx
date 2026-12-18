@@ -4,9 +4,10 @@ import { useDeferredValue } from 'react';
 
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+import { Button } from '@/components/ui/button';
 import { useDataTable } from '@/hooks/use-data-table';
 import { cn } from '@/lib/utils';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { parseAsInteger, useQueryStates } from 'nuqs';
 import {
   getColumnFilterParser,
@@ -17,7 +18,7 @@ import type { ColumnFilterItem } from '@/lib/data-table-types';
 import { userQueries } from '../../api/queries';
 import { columns } from './columns';
 
-/** A filter as its URL text, "Electronics,Books", which is what the server's prefetch reads. */
+/** A filter as its URL text, "admin,manager", which is what the server reads. */
 const urlValue = (filters: ColumnFilterItem[] | null) =>
   filters?.[0] ? serializeColumnFilter(filters[0]) : undefined;
 
@@ -42,17 +43,21 @@ export function UsersTable() {
   };
 
   // A new filter, sort or page keeps the current rows on screen, dimmed, while
-  // the next ones load, instead of swapping the table (and an open filter) for
-  // the loading skeleton (React docs: useDeferredValue, "Showing stale content").
+  // the next ones load (React docs: useDeferredValue, "Showing stale content").
   const key = JSON.stringify(filters);
   const shownKey = useDeferredValue(key);
   const isStale = key !== shownKey;
-  const { data } = useSuspenseQuery(userQueries.list(JSON.parse(shownKey) as typeof filters));
 
-  const pageCount = Math.ceil(data.total_users / params.perPage);
+  const { data, isPending, isError, error, refetch } = useQuery({
+    ...userQueries.list(JSON.parse(shownKey) as typeof filters),
+    placeholderData: keepPreviousData
+  });
+
+  const users = data?.users ?? [];
+  const pageCount = Math.ceil((data?.total_users ?? 0) / params.perPage);
 
   const { table } = useDataTable({
-    data: data.users,
+    data: users,
     columns,
     pageCount,
     shallow: true,
@@ -61,6 +66,22 @@ export function UsersTable() {
       columnPinning: { start: [], end: ['actions'] }
     }
   });
+
+  if (isPending && !data) {
+    return <UsersTableSkeleton />;
+  }
+
+  if (isError && !data) {
+    return (
+      <div className='flex flex-col items-center gap-3 rounded-lg border p-10 text-center'>
+        <p className='font-medium'>Could not load team members</p>
+        <p className='text-muted-foreground text-sm'>{error.message}</p>
+        <Button variant='outline' size='sm' onClick={() => void refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <DataTable

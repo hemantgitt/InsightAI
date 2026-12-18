@@ -8,7 +8,26 @@ interface TaskCardProps extends Omit<React.ComponentProps<typeof KanbanItem>, 'v
   task: Task;
 }
 
+function initialsOf(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+}
+
+function todayISO() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 export function TaskCard({ task, ...props }: TaskCardProps) {
+  // Due dates are stored as YYYY-MM-DD, so a string comparison is a date comparison.
+  const isOverdue = !!task.dueDate && task.status !== 'done' && task.dueDate < todayISO();
+
   return (
     <KanbanItem
       key={task.id}
@@ -35,11 +54,23 @@ export function TaskCard({ task, ...props }: TaskCardProps) {
         <div className='text-muted-foreground flex items-center justify-between text-xs'>
           {task.assignee && (
             <div className='flex items-center gap-1'>
-              <div className='bg-primary/20 size-2 rounded-full' />
+              <div className='bg-primary/20 text-primary flex size-5 items-center justify-center rounded-full text-[9px] font-semibold'>
+                {initialsOf(task.assignee)}
+              </div>
               <span className='line-clamp-1'>{task.assignee}</span>
             </div>
           )}
-          {task.dueDate && <time className='text-[10px] tabular-nums'>{task.dueDate}</time>}
+          {task.dueDate && (
+            <time
+              className={
+                isOverdue
+                  ? 'text-destructive text-[10px] font-medium tabular-nums'
+                  : 'text-[10px] tabular-nums'
+              }
+            >
+              {task.dueDate}
+            </time>
+          )}
         </div>
       </div>
     </KanbanItem>
