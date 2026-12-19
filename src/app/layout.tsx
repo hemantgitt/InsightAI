@@ -1,6 +1,7 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
+import { clerkAppearance } from '@/config/clerk-appearance';
 import { fontVariables } from '@/components/themes/font.config';
 import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
 import ThemeProvider from '@/components/themes/theme-provider';
@@ -25,12 +26,10 @@ export const metadata: Metadata = {
     default: 'InsightAI - AI Analytics Dashboard',
     template: '%s | InsightAI'
   },
-  description:
-    'AI-powered analytics dashboard for SaaS teams.',
+  description: 'AI-powered analytics dashboard for SaaS teams.',
   openGraph: {
     title: 'InsightAI - AI Analytics Dashboard',
-    description:
-      'AI-powered analytics dashboard for SaaS teams.',
+    description: 'AI-powered analytics dashboard for SaaS teams.',
     siteName: 'InsightAI',
     type: 'website',
     images: [
@@ -45,8 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'InsightAI - AI Analytics Dashboard',
-    description:
-      'AI-powered analytics dashboard for SaaS teams.',
+    description: 'AI-powered analytics dashboard for SaaS teams.',
     images: ['/shadcn-dashboard.png']
   }
 };
@@ -81,21 +79,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           fontVariables
         )}
       >
-        <ClerkProvider>
+        <ClerkProvider appearance={clerkAppearance}>
           <NextTopLoader color='var(--primary)' showSpinner={false} />
           <NuqsAdapter>
-          <ThemeProvider
-          attribute='class'
-          defaultTheme='system'
-          enableSystem
-          disableTransitionOnChange
-          enableColorScheme
-          >
-          <Providers activeThemeValue={themeToApply}>
-          <Toaster />
-          {children}
-          </Providers>
-          </ThemeProvider>
+            <ThemeProvider
+              attribute='class'
+              defaultTheme='system'
+              enableSystem
+              disableTransitionOnChange
+              enableColorScheme
+            >
+              <Providers activeThemeValue={themeToApply}>
+                <Toaster />
+                {children}
+              </Providers>
+            </ThemeProvider>
           </NuqsAdapter>
         </ClerkProvider>
       </body>

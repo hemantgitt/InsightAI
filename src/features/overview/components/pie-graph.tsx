@@ -2,18 +2,19 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { DeviceDonut } from './widgets';
+import type { Overview } from '../api/data';
+import { PriorityDonut } from './widgets';
 
-/** Sessions by device as a donut chart with a legend. */
-export function PieGraph() {
+/** Tasks by priority as a donut chart with a legend. */
+export function PieGraph({ priorities }: { priorities: Overview['priorities'] }) {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Devices</CardTitle>
-        <CardDescription>Sessions by device</CardDescription>
+        <CardTitle>Priority</CardTitle>
+        <CardDescription>Tasks by priority</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
-        <DeviceDonut className='max-w-36' />
+        <PriorityDonut priorities={priorities} className='max-w-36' />
       </CardContent>
     </Card>
   );
