@@ -4,10 +4,9 @@ import { useDeferredValue } from 'react';
 
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
-import { Button } from '@/components/ui/button';
 import { useDataTable } from '@/hooks/use-data-table';
 import { cn } from '@/lib/utils';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { parseAsInteger, useQueryStates } from 'nuqs';
 import {
   getColumnFilterParser,
@@ -48,16 +47,11 @@ export function UsersTable() {
   const shownKey = useDeferredValue(key);
   const isStale = key !== shownKey;
 
-  const { data, isPending, isError, error, refetch } = useQuery({
-    ...userQueries.list(JSON.parse(shownKey) as typeof filters),
-    placeholderData: keepPreviousData
-  });
-
-  const users = data?.users ?? [];
-  const pageCount = Math.ceil((data?.total_users ?? 0) / params.perPage);
+  const { data } = useSuspenseQuery(userQueries.list(JSON.parse(shownKey) as typeof filters));
+  const pageCount = Math.ceil(data.total_users / params.perPage);
 
   const { table } = useDataTable({
-    data: users,
+    data: data.users,
     columns,
     pageCount,
     shallow: true,
@@ -66,22 +60,6 @@ export function UsersTable() {
       columnPinning: { start: [], end: ['actions'] }
     }
   });
-
-  if (isPending && !data) {
-    return <UsersTableSkeleton />;
-  }
-
-  if (isError && !data) {
-    return (
-      <div className='flex flex-col items-center gap-3 rounded-lg border p-10 text-center'>
-        <p className='font-medium'>Could not load team members</p>
-        <p className='text-muted-foreground text-sm'>{error.message}</p>
-        <Button variant='outline' size='sm' onClick={() => void refetch()}>
-          Try again
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <DataTable

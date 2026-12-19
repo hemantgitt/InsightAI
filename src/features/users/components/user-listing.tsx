@@ -3,7 +3,8 @@ import { getQueryClient } from '@/lib/query-client';
 import { searchParamsCache } from '@/lib/searchparams';
 import { getUsers } from '../api/data';
 import { userQueries } from '../api/queries';
-import { UsersTable } from './users-table';
+import { Suspense } from 'react';
+import { UsersTable, UsersTableSkeleton } from './users-table';
 
 export default function UserListingPage() {
   const page = searchParamsCache.get('page');
@@ -30,7 +31,9 @@ export default function UserListingPage() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <UsersTable />
+      <Suspense fallback={<UsersTableSkeleton />}>
+        <UsersTable />
+      </Suspense>
     </HydrationBoundary>
   );
 }
