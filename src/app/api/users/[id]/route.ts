@@ -5,6 +5,8 @@
 // ============================================================
 
 import { deleteUser, updateUser, UserError } from '@/features/users/api/data';
+import { OVERVIEW_TAG } from '@/features/overview/api/data';
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
@@ -25,6 +27,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
   try {
     const user = await updateUser(id, await request.json());
+    revalidateTag(OVERVIEW_TAG, { expire: 0 });
     return NextResponse.json(user);
   } catch (error) {
     return errorResponse(error);
@@ -39,6 +42,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
 
   try {
     await deleteUser(id);
+    revalidateTag(OVERVIEW_TAG, { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error) {
     return errorResponse(error);

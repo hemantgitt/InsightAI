@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { fetchTasks } from '@/features/kanban/api/tasks';
 import { supabase } from '@/lib/supabase';
@@ -54,8 +55,9 @@ function countBy<T>(items: T[], keyOf: (item: T) => string) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 }
 
-// cache(): the layout and its four slots share one database read per request.
-export const getOverview = cache(async () => {
+export const OVERVIEW_TAG = 'overview';
+
+async function readOverview() {
   const [tasks, taskDates, members] = await Promise.all([
     fetchTasks(),
     supabase.from('tasks').select('id,created_at'),
@@ -117,6 +119,15 @@ export const getOverview = cache(async () => {
       .slice(0, 4)
       .map((t) => ({ id: t.id, title: t.title, date: (createdAt.get(t.id) ?? '').slice(0, 10) }))
   };
+}
+
+// The same for every signed-in user, so it's cached for 60 seconds and cleared on writes.
+const readCachedOverview = unstable_cache(readOverview, [OVERVIEW_TAG], {
+  revalidate: 60,
+  tags: [OVERVIEW_TAG]
 });
 
-export type Overview = Awaited<ReturnType<typeof getOverview>>;
+// cache(): the tiles and the four slots share one cache read per request.
+export const getOverview = cache(() => readCachedOverview());
+
+export type Overview = Awaited<ReturnType<typeof readOverview>>;
