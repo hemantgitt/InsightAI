@@ -1,7 +1,7 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardAction,
@@ -11,23 +11,28 @@ import {
   CardTitle
 } from '@/components/ui/card';
 
-import { SalesList } from './widgets';
+import Link from 'next/link';
+import type { Overview } from '../api/data';
+import { MemberList } from './widgets';
 
-export function RecentSales() {
+export function RecentSales({ members }: { members: Overview['recentMembers'] }) {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent sales</CardTitle>
-        <CardDescription>265 sales this month</CardDescription>
+        <CardTitle>Recent members</CardTitle>
+        <CardDescription>Newest in your team</CardDescription>
         <CardAction>
-          <Button variant='ghost' size='sm'>
+          <Link
+            href='/dashboard/users'
+            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          >
             View all
             <Icons.arrowRight />
-          </Button>
+          </Link>
         </CardAction>
       </CardHeader>
       <CardContent>
-        <SalesList />
+        <MemberList members={members} />
       </CardContent>
     </Card>
   );

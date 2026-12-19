@@ -21,7 +21,6 @@ const MAX_VISIBLE = 5;
 const actionRoutes: Record<string, string> = {
   view: '/dashboard/workspaces',
   'view-product': '/dashboard/product',
-  billing: '/dashboard/billing',
   open: '/dashboard/kanban',
   'open-chat': '/dashboard/chat'
 };

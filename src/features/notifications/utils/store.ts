@@ -52,21 +52,6 @@ const mockNotifications: Notification[] = [
     ]
   },
   {
-    id: '3',
-    title: 'Billing cycle updated',
-    body: 'Your Pro plan has been renewed. Next invoice on April 24, 2026.',
-    status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-    actions: [
-      {
-        id: 'billing',
-        label: 'View billing',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  },
-  {
     id: '4',
     title: 'Task assigned to you',
     body: 'You have been assigned "Update dashboard analytics" on the Kanban board.',

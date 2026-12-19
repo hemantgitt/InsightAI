@@ -93,7 +93,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'AI Chat',
+        title: 'Assistant',
         url: '/dashboard/ai-chat',
         icon: 'sparkles',
         shortcut: ['a', 'i'],
@@ -187,17 +187,11 @@ export const navGroups: NavGroup[] = [
             shortcut: ['m', 'm']
           },
           {
-            title: 'Notifications',
-            url: '/dashboard/notifications',
-            icon: 'notification',
-            shortcut: ['n', 'n']
-          },
-          {
             title: 'Settings',
             url: '/dashboard/settings',
             icon: 'settings',
             shortcut: ['s', 's']
-          },
+          }
           // {
           //   title: 'Billing',
           //   url: '/dashboard/billing',

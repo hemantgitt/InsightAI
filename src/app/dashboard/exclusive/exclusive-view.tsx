@@ -5,9 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useOrganization, Show } from '@clerk/nextjs';
 import { Icons } from '@/components/icons';
 import { StatusPage } from '@/components/status-page';
-import { buttonVariants } from '@/components/ui/button';
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
 
 export default function ExclusiveView() {
   const { organization, isLoaded } = useOrganization();
@@ -21,12 +18,7 @@ export default function ExclusiveView() {
             className='py-16'
             icon={<Icons.lock />}
             title='Pro plan required'
-            description='This page is only available to organizations on the Pro plan. Upgrade in Billing to unlock it.'
-            actions={
-              <Link href='/dashboard/billing' className={cn(buttonVariants())}>
-                View plans
-              </Link>
-            }
+            description='This page is only available to organizations on the Pro plan.'
           />
         }
       >

@@ -2,18 +2,19 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { WeeklyBars } from './widgets';
+import type { Overview } from '../api/data';
+import { StatusBars } from './widgets';
 
-/** Weekly visitors, new vs returning, as a stacked bar chart. */
-export function BarGraph() {
+/** Tasks per column, stacked by priority. */
+export function BarGraph({ data }: { data: Overview['statusByPriority'] }) {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Weekly visitors</CardTitle>
-        <CardDescription>New vs returning</CardDescription>
+        <CardTitle>Tasks by status</CardTitle>
+        <CardDescription>Split by priority</CardDescription>
       </CardHeader>
       <CardContent>
-        <WeeklyBars className='h-44' />
+        <StatusBars data={data} className='h-44' />
       </CardContent>
     </Card>
   );
