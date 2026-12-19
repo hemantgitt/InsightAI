@@ -24,7 +24,6 @@ import {
   useSidebar
 } from '@/components/ui/sidebar';
 import { navGroups } from '@/config/nav-config';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -47,14 +46,13 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(navGroups);
-  const activeUrl = getActiveUrl(pathname, filteredGroups);
+  const activeUrl = getActiveUrl(pathname, navGroups);
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
       <SidebarHeader className={railPadding} />
       <SidebarContent className='overflow-x-hidden'>
-        {filteredGroups.map((group) => (
+        {navGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
             {group.label && (
               // The rail hides labels by pulling them up over the previous group's last item
@@ -276,10 +274,6 @@ function NavUser() {
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 Notifications
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
-                <Icons.settings />
-                Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

@@ -51,7 +51,7 @@ export function CellAction({ data }: CellActionProps) {
           <span className='sr-only'>Open menu</span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end'>
+        <DropdownMenuContent align='end' className='w-auto min-w-44'>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
           </DropdownMenuGroup>

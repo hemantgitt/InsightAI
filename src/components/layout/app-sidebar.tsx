@@ -27,13 +27,11 @@ import {
 import { UserAvatarProfile } from '@/components/user-avatar-profile';
 import { navGroups } from '@/config/nav-config';
 import { useClerk, useUser } from '@clerk/nextjs';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '../icons';
-import { OrgSwitcher } from '../org-switcher';
 
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
@@ -51,16 +49,28 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(navGroups);
-  const activeUrl = getActiveUrl(pathname, filteredGroups);
+  const activeUrl = getActiveUrl(pathname, navGroups);
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
       <SidebarHeader className={railPadding}>
-        <OrgSwitcher />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size='lg'
+              tooltip='InsightAI'
+              render={<Link href='/dashboard/overview' aria-label='InsightAI' />}
+            >
+              <div className='bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg'>
+                <Icons.logo className='size-4' />
+              </div>
+              <span className='truncate font-medium'>InsightAI</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
-        {filteredGroups.map((group) => (
+        {navGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
             {group.label && (
               // The rail hides labels by pulling them up over the previous group's last item
@@ -88,7 +98,7 @@ function matchesPath(pathname: string, url: string) {
   return pathname === url || (url !== '/' && url !== '#' && pathname.startsWith(`${url}/`));
 }
 
-// The current page's nav link: the longest URL that matches, so /dashboard/workspaces/team
+// The current page's nav link: the longest URL that matches, so /dashboard/forms/basic
 // highlights Teams only, not Workspaces too, while /dashboard/product/1 still highlights Product.
 function getActiveUrl(pathname: string, groups: NavGroup[]) {
   const urls = groups.flatMap((group) =>
@@ -287,10 +297,6 @@ function NavUser() {
               <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
                 <Icons.account />
                 Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
-                <Icons.settings />
-                Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

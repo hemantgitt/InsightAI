@@ -8,7 +8,15 @@
 
 import 'server-only';
 import { supabase } from '@/lib/supabase';
-import { ROLES, STATUSES, type User, type UserCreatePayload, type UserFilters, type UsersResponse, type UserUpdatePayload } from './types';
+import {
+  ROLES,
+  STATUSES,
+  type User,
+  type UserCreatePayload,
+  type UserFilters,
+  type UsersResponse,
+  type UserUpdatePayload
+} from './types';
 
 const TABLE = 'team_members';
 const COLUMNS = 'id,name,email,role,status,created_at';
@@ -56,7 +64,8 @@ export async function getUsers(filters: UserFilters): Promise<UsersResponse> {
     query = query.in('role', roles);
   }
 
-  const sort = parseSort(filters.sort) ?? { column: 'name', ascending: true };
+  // Newest first until a column header is used to sort.
+  const sort = parseSort(filters.sort) ?? { column: 'created_at', ascending: false };
   query = query.order(sort.column, { ascending: sort.ascending });
 
   const { data, error, count } = await query.range(from, from + limit - 1);
@@ -101,11 +110,7 @@ export async function updateUser(id: string, patch: UserUpdatePayload): Promise<
     throw new UserError('Nothing to update.', 400);
   }
 
-  const { data, error } = await supabase
-    .from(TABLE)
-    .update(values)
-    .eq('id', id)
-    .select(COLUMNS);
+  const { data, error } = await supabase.from(TABLE).update(values).eq('id', id).select(COLUMNS);
 
   if (error) throw new UserError(error.message, 500);
   // An update that matches no row is also the result of Row Level Security blocking it.
