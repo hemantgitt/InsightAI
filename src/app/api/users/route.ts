@@ -8,6 +8,8 @@
 
 import { createUser, getUsers, UserError } from '@/features/users/api/data';
 import { userSchema } from '@/features/users/schemas/user';
+import { OVERVIEW_TAG } from '@/features/overview/api/data';
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
@@ -52,6 +54,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const user = await createUser(parsed.data);
+    revalidateTag(OVERVIEW_TAG, { expire: 0 });
     return NextResponse.json(user, { status: 201 });
   } catch (error) {
     return errorResponse(error);

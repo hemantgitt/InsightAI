@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { fetchTasks, insertTask, saveTaskMoves, type Status, type Task } from '../api/tasks';
+import { refreshOverview } from '@/features/overview/api/actions';
 
 export type { Priority, Status, Task } from '../api/tasks';
 
@@ -65,9 +66,7 @@ export const useTaskStore = create<KanbanState>()((set, get) => ({
     const idsOf = (tasks: Task[]) => tasks.map((task) => task.id).join('|');
 
     // Only columns whose order or membership changed need saving.
-    const touched = COLUMN_ORDER.filter(
-      (key) => idsOf(current[key]) !== idsOf(snapshot[key])
-    );
+    const touched = COLUMN_ORDER.filter((key) => idsOf(current[key]) !== idsOf(snapshot[key]));
     if (touched.length === 0) return;
 
     // Compare each card with its pre-drag state so only the cards that changed are saved.
@@ -94,6 +93,7 @@ export const useTaskStore = create<KanbanState>()((set, get) => ({
 
     try {
       await saveTaskMoves(moves);
+      void refreshOverview().catch(() => {});
     } catch (error) {
       set({
         columns: snapshot,
@@ -104,11 +104,10 @@ export const useTaskStore = create<KanbanState>()((set, get) => ({
 
   addTask: async (title, description) => {
     const backlog = get().columns.backlog;
-    const position = backlog.length
-      ? Math.min(...backlog.map((task) => task.position)) - 1
-      : 0;
+    const position = backlog.length ? Math.min(...backlog.map((task) => task.position)) - 1 : 0;
 
     const task = await insertTask({ title, description, position });
+    void refreshOverview().catch(() => {});
     set((state) => ({
       columns: { ...state.columns, backlog: [task, ...state.columns.backlog] }
     }));
